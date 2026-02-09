@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nur's IGCSE Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --physics: #4338ca; --physics-bg: #eef2ff;
+            --math: #7c3aed; --math-bg: #f5f3ff;
+            --english: #0891b2; --english-bg: #ecfeff;
+            --history: #b45309; --history-bg: #fffbeb;
+            --biz: #be185d; --biz-bg: #fff1f2;
+            --study: #1e293b; --study-bg: #f1f5f9;
+            --accent: #f43f5e;
+            --mood-tint: transparent;
+        }
+
+        /* Aesthetic Glassmorphism Loader */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #0f172a; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), visibility 1.2s;
+        }
+        .loader-content { text-align: center; animation: fadeInScale 1s ease-out; }
+        .spinner-ring { 
+            width: 60px; height: 60px; border: 2px solid rgba(255,255,255,0.05); 
+            border-top: 2px solid var(--accent); border-radius: 50%; 
+            animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+            box-shadow: 0 0 15px rgba(244, 63, 94, 0.3);
+        }
+        .loader-title { 
+            color: white; font-weight: 800; font-size: 1.2rem; margin-top: 25px; 
+            letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.8;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes fadeInScale { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        body { font-family: 'Inter', sans-serif; background: var(--bg); padding: 30px; color: #1e293b; margin: 0; transition: background 0.5s ease; overflow-x: hidden; }
+        body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--mood-tint); z-index: -1; pointer-events: none; transition: 0.5s; }
+        
+        .container { max-width: 1200px; margin: auto; }
+
+        header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 25px; }
+        .welcome-text { font-weight: 800; font-size: 2.2rem; letter-spacing: -0.05em; color: #0f172a; }
+
+        .mood-tracker { display: flex; gap: 10px; margin-top: 10px; background: white; padding: 8px 15px; border-radius: 30px; width: fit-content; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .mood-emoji { cursor: pointer; font-size: 1.2rem; filter: grayscale(1); transition: 0.3s; }
+        .mood-emoji.active { filter: grayscale(0); transform: scale(1.3); }
+
+        .grid { display: grid; grid-template-columns: 90px repeat(7, 1fr); gap: 12px; background: white; padding: 25px; border-radius: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); margin-bottom: 30px; position: relative; }
+        .day-header { font-size: 0.65rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; text-align: center; margin-bottom: 5px; position: relative; }
+        
+        .progress-track { width: 100%; height: 3px; background: #f1f5f9; border-radius: 10px; margin-top: 4px; overflow: hidden; }
+        .progress-bar { width: 0%; height: 100%; background: var(--accent); transition: width 0.5s; }
+
+        .day-col-highlight { background: rgba(244, 63, 94, 0.03); border-radius: 15px; }
+        .active-day-text { color: var(--accent) !important; }
+
+        .time-col { font-size: 0.65rem; font-weight: 700; color: #cbd5e1; text-align: right; padding-right: 15px; align-self: center; }
+
+        .card { 
+            border-radius: 14px; padding: 15px; border: 1px solid rgba(0,0,0,0.02); 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            position: relative; cursor: default;
+        }
+        .card:hover { transform: translateY(-8px) scale(1.03); box-shadow: 0 15px 30px rgba(0,0,0,0.08); z-index: 20; }
+        .subject { font-weight: 800; font-size: 0.85rem; display: block; }
+        .teacher { font-size: 0.7rem; font-weight: 600; opacity: 0.7; }
+
+        .physics { background: var(--physics-bg); color: var(--physics); }
+        .math { background: var(--math-bg); color: var(--math); }
+        .english { background: var(--english-bg); color: var(--english); }
+        .history { background: var(--history-bg); color: var(--history); }
+        .business { background: var(--biz-bg); color: var(--biz); }
+        .self-study { background: var(--study-bg); color: var(--study); border: 1px solid #e2e8f0; }
+        .break { background: #f8fafc; color: #94a3b8; border: 1px dashed #cbd5e1; text-align: center; font-size: 0.6rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+        .hw-briefing { background: white; border-radius: 24px; padding: 25px; border: 2px solid #e2e8f0; margin-bottom: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+        .hw-timer { font-size: 1.8rem; font-weight: 800; color: var(--physics); letter-spacing: -1px; }
+        .urgent-alert { color: var(--accent) !important; animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both infinite; }
+        
+        @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-3px, 0, 0); } 40%, 60% { transform: translate3d(3px, 0, 0); } }
+
+        /* ROADMAP STYLING */
+        .roadmap { background: #0f172a; color: white; border-radius: 24px; padding: 35px; margin-bottom: 30px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2); position: relative; }
+        .roadmap-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .roadmap h2 { margin: 0; font-size: 0.9rem; color: #38bdf8; letter-spacing: 2px; font-weight: 800; text-transform: uppercase; }
+        .days-badge { background: var(--accent); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 800; box-shadow: 0 4px 10px rgba(244, 63, 94, 0.3); }
+
+        .timeline { display: flex; justify-content: space-between; position: relative; z-index: 1; }
+        .timeline-bg-line { position: absolute; top: 40px; left: 0; width: 100%; height: 2px; background: #334155; z-index: 0; }
+        .timeline-liquid-line { position: absolute; top: 40px; left: 0; width: 0%; height: 2px; background: #10b981; z-index: 1; box-shadow: 0 0 10px #10b981; transition: width 2s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        .milestone { position: relative; z-index: 2; text-align: center; width: 18%; }
+        /* FONT TWEAKS */
+        .m-name { font-weight: 800; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; height: 20px; display: flex; align-items: flex-end; justify-content: center; }
+        .m-date { font-size: 0.65rem; font-weight: 600; color: #64748b; margin-top: 10px; }
+
+        .dot { width: 14px; height: 14px; background: #334155; border: 3px solid #0f172a; border-radius: 50%; margin: 0 auto 0 auto; transition: 0.5s; position: relative; z-index: 3; }
+        .passed .dot { background: #10b981; box-shadow: 0 0 15px #10b981; }
+        .upcoming .dot { background: #38bdf8; transform: scale(1.4); animation: pulse 2s infinite; }
+        
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); } 70% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); } 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); } }
+
+        .footer { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .box { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .editable { outline: none; font-size: 0.85rem; min-height: 80px; white-space: pre-wrap; }
+        .quote-container { text-align: center; margin-top: 40px; opacity: 0.4; font-size: 0.75rem; font-style: italic; }
+
+        @media (max-width: 900px) { .grid, .hw-briefing, .footer { grid-template-columns: 1fr; } .timeline { display: none; } }
+    </style>
+</head>
+<body onload="removeLoader()">
+
+<div id="loader">
+    <div class="loader-content">
+        <div class="spinner-ring" style="margin: auto;"></div>
+        <div class="loader-title">Synchronizing Nur [2026]</div>
+    </div>
+</div>
+
+<div class="container">
+    <header>
+        <div>
+            <div class="welcome-text" id="welcome">Hello, Nur</div>
+            <div id="current-date" style="font-weight: 600; color: #64748b; font-size: 0.9rem;"></div>
+            <div class="mood-tracker">
+                <span class="mood-emoji" id="m-chill" onclick="setMood('chill', this)">😎</span>
+                <span class="mood-emoji" id="m-focus" onclick="setMood('focus', this)">🧠</span>
+                <span class="mood-emoji" id="m-tired" onclick="setMood('tired', this)">😴</span>
+                <span class="mood-emoji" id="m-energized" onclick="setMood('energized', this)">🔥</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="grid">
+        <div class="day-header">Time</div>
+        <div class="day-header" id="day-1">Mon<div class="progress-track"><div class="progress-bar" id="pb-1"></div></div></div>
+        <div class="day-header" id="day-2">Tue<div class="progress-track"><div class="progress-bar" id="pb-2"></div></div></div>
+        <div class="day-header" id="day-3">Wed<div class="progress-track"><div class="progress-bar" id="pb-3"></div></div></div>
+        <div class="day-header" id="day-4">Thu<div class="progress-track"><div class="progress-bar" id="pb-4"></div></div></div>
+        <div class="day-header" id="day-5">Fri<div class="progress-track"><div class="progress-bar" id="pb-5"></div></div></div>
+        <div class="day-header" id="day-6">Sat<div class="progress-track"><div class="progress-bar" id="pb-6"></div></div></div>
+        <div class="day-header" id="day-0">Sun<div class="progress-track"><div class="progress-bar" id="pb-0"></div></div></div>
+
+        <div class="time-col">08:15<br>—<br>09:00</div>
+        <div id="c-1-1"></div><div id="c-2-1" class="card english"><span class="subject">English</span><span class="teacher">Miss Jezz</span></div><div id="c-3-1"></div><div id="c-4-1" class="card history"><span class="subject">History</span><span class="teacher">Miss Jezz</span></div><div id="c-5-1"></div><div id="c-6-1"></div><div id="c-0-1" class="card" contenteditable="true" style="border: 1px dashed #cbd5e1">...</div>
+
+        <div class="time-col">09:00<br>—<br>10:15</div>
+        <div id="c-1-2" class="card physics"><span class="subject">Physics</span><span class="teacher">Mr Nicholas</span></div><div id="c-2-2" class="card english"><span class="subject">English</span><span class="teacher">Miss Jezz</span></div><div id="c-3-2" class="card physics"><span class="subject">Physics</span><span class="teacher">Mr Nicholas</span></div><div id="c-4-2" class="card history"><span class="subject">History</span><span class="teacher">Miss Jezz</span></div><div id="c-5-2" class="card physics"><span class="subject">Physics</span><span class="teacher">Mr Nicholas</span></div><div id="c-6-2" class="card self-study"><span class="subject">Self-Study</span><span class="teacher">Math Focus</span></div><div id="c-0-2" class="card" contenteditable="true" style="border: 1px dashed #cbd5e1">...</div>
+
+        <div class="time-col">10:30<br>—<br>10:45</div>
+        <div id="c-1-3" class="card break">Break</div><div id="c-2-3" class="card history"><span class="subject">History</span><span class="teacher">Miss Jezz</span></div><div id="c-3-3" class="card break">Break</div><div id="c-4-3" class="card business"><span class="subject">Business</span><span class="teacher">Miss Jezz</span></div><div id="c-5-3" class="card break">Break</div><div id="c-6-3"></div><div id="c-0-3"></div>
+
+        <div class="time-col">10:45<br>—<br>12:30</div>
+        <div id="c-1-4" class="card math"><span class="subject">Math</span><span class="teacher">Mr Nicholas</span></div><div id="c-2-4" class="card history"><span class="subject">History</span><span class="teacher">Miss Jezz</span></div><div id="c-3-4" class="card math"><span class="subject">Math</span><span class="teacher">Mr Nicholas</span></div><div id="c-4-4" class="card business"><span class="subject">Business</span><span class="teacher">Miss Jezz</span></div><div id="c-5-4" class="card math"><span class="subject">Math</span><span class="teacher">Mr Nicholas</span></div><div id="c-6-4"></div><div id="c-0-4" class="card" contenteditable="true" style="border: 1px dashed #cbd5e1">...</div>
+    </div>
+
+    <div class="hw-briefing">
+        <div>
+            <h3 style="font-size: 0.75rem; color: #94a3b8; margin-bottom: 10px; text-transform: uppercase;">🎯 Next Mission</h3>
+            <input type="text" id="hw-title" placeholder="Homework Task Name" style="width:100%; border:none; border-bottom:1px solid #eee; padding:10px 0; outline:none; font-weight:700; font-size:1.1rem; font-family:inherit;">
+            <input type="datetime-local" id="hw-deadline" style="width:100%; border:none; padding:10px 0; outline:none; font-family:inherit; color:#64748b;">
+        </div>
+        <div style="text-align: right;">
+            <div id="hw-timer" class="hw-timer">00:00:00</div>
+            <div style="font-size: 0.65rem; color: #94a3b8; font-weight: 800; text-transform: uppercase; margin-top: 5px;">Countdown to Deadline</div>
+        </div>
+    </div>
+
+    <div class="roadmap">
+        <div class="roadmap-header">
+            <h2>IGCSE Preparation (2026 Cycle)</h2>
+            <div id="days-rem" class="days-badge">0 Days Remaining</div>
+        </div>
+        <div class="timeline">
+            <div class="timeline-bg-line"></div>
+            <div id="liquid-line" class="timeline-liquid-line"></div>
+            <div class="milestone" data-date="2026-03-01"><div class="m-name">Registration Opens</div><div class="dot"></div><div class="m-date">March 2026</div></div>
+            <div class="milestone" data-date="2026-08-16"><div class="m-name">Normal Deadline</div><div class="dot"></div><div class="m-date">16 Aug 2026</div></div>
+            <div class="milestone" data-date="2026-09-21"><div class="m-name">Late Deadline</div><div class="dot"></div><div class="m-date">21 Sep 2026</div></div>
+            <div class="milestone" data-date="2026-10-01"><div class="m-name">Exam Season</div><div class="dot"></div><div class="m-date">Oct 2026</div></div>
+            <div class="milestone" data-date="2027-01-15"><div class="m-name">Results Release</div><div class="dot"></div><div class="m-date">Jan 2027</div></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="box"><h3>Checklist</h3><div class="editable" id="ck" contenteditable="true"></div></div>
+        <div class="box"><h3>Strategy Notes</h3><div class="editable" id="nt" contenteditable="true"></div></div>
+    </div>
+
+    <div class="quote-container" id="daily-quote"></div>
+</div>
+
+<script>
+    function removeLoader() {
+        setTimeout(() => {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => loader.style.visibility = 'hidden', 1200);
+            updateRoadmapLiquid();
+        }, 1500);
+    }
+
+    const now = new Date();
+    document.getElementById('current-date').innerText = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const hr = now.getHours(); const min = now.getMinutes();
+    document.getElementById('welcome').innerText = hr < 12 ? "Good Morning, Nur" : hr < 18 ? "Good Afternoon, Nur" : "Good Evening, Nur";
+    
+    const day = now.getDay(); 
+    document.getElementById(`day-${day}`).classList.add('active-day-text');
+    for (let i = 1; i <= 4; i++) {
+        const cell = document.getElementById(`c-${day}-${i}`);
+        if(cell) cell.classList.add('day-col-highlight');
+    }
+
+    function updateDayProgress() {
+        const start = 8 * 60 + 15; const end = 12 * 60 + 30; const cur = hr * 60 + min;
+        if (cur >= start && cur <= end) {
+            const perc = ((cur - start) / (end - start)) * 100;
+            const bar = document.getElementById(`pb-${day}`);
+            if (bar) bar.style.width = perc + "%";
+        } else if (cur > end) {
+            const bar = document.getElementById(`pb-${day}`);
+            if (bar) bar.style.width = "100%";
+        }
+    }
+    updateDayProgress();
+
+    function updateRoadmapLiquid() {
+        const start = new Date("2026-03-01").getTime();
+        const end = new Date("2027-01-15").getTime();
+        const examStart = new Date("2026-10-01").getTime();
+        const progress = ((now.getTime() - start) / (end - start)) * 100;
+        document.getElementById('liquid-line').style.width = Math.min(Math.max(progress, 0), 100) + "%";
+
+        const examDiff = examStart - now.getTime();
+        const daysLeft = Math.ceil(examDiff / (1000 * 60 * 60 * 24));
+        document.getElementById('days-rem').innerText = daysLeft > 0 ? `${daysLeft} Days to Exams` : "Exam Season Active";
+    }
+
+    function setMood(mood, el) {
+        document.querySelectorAll('.mood-emoji').forEach(e => e.classList.remove('active'));
+        el.classList.add('active');
+        const tints = { chill: 'rgba(56, 189, 248, 0.08)', focus: 'rgba(79, 70, 229, 0.08)', tired: 'rgba(244, 63, 94, 0.08)', energized: 'rgba(251, 191, 36, 0.08)' };
+        document.documentElement.style.setProperty('--mood-tint', tints[mood]);
+        localStorage.setItem('nur_mood', mood);
+    }
+
+    const hwTitle = document.getElementById('hw-title'); const hwDate = document.getElementById('hw-deadline');
+    hwTitle.value = localStorage.getItem('n_hw_t') || ""; hwDate.value = localStorage.getItem('n_hw_d') || "";
+    
+    function updateHW() {
+        const diff = new Date(hwDate.value).getTime() - new Date().getTime();
+        const display = document.getElementById('hw-timer');
+        if (diff > 0) {
+            const d = Math.floor(diff / 86400000); const h = Math.floor((diff % 86400000) / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000); const s = Math.floor((diff % 60000) / 1000);
+            display.innerText = `${d}d ${h}h ${m}m ${s}s`;
+            if (diff < 43200000) display.classList.add('urgent-alert');
+            else display.classList.remove('urgent-alert');
+        } else { display.innerText = "00:00:00"; display.classList.remove('urgent-alert'); }
+        localStorage.setItem('n_hw_t', hwTitle.value); localStorage.setItem('n_hw_d', hwDate.value);
+    }
+    setInterval(updateHW, 1000);
+
+    document.querySelectorAll('.milestone').forEach(m => {
+        if (now > new Date(m.dataset.date)) m.classList.add('passed');
+        else if (!document.querySelector('.upcoming')) m.classList.add('upcoming');
+    });
+
+    const ck = document.getElementById('ck'); const nt = document.getElementById('nt');
+    ck.innerHTML = localStorage.getItem('n_ck') || "• My tasks"; nt.innerHTML = localStorage.getItem('n_nt') || "• My notes";
+    ck.oninput = () => localStorage.setItem('n_ck', ck.innerHTML); nt.oninput = () => localStorage.setItem('n_nt', nt.innerHTML);
+    const quotes = ["One subject at a time.", "Stay sharp, Nur.", "Consistency beats talent.", "Make today count."];
+    document.getElementById('daily-quote').innerText = `"${quotes[Math.floor(Math.random()*quotes.length)]}"`;
+</script>
+</body>
+</html>
